@@ -23,33 +23,33 @@ typedef struct Enemy {
 } Enemy;
 
 // Sounds:
-static Sound fxSlash;
-static Sound fxBegin;
-static Sound fxDeath;
-static Music music;
+extern Sound fxSlash;
+extern Sound fxBegin;
+extern Sound fxDeath;
+extern Music music;
 
 // Variables:
-static int currentFrame;
-static int framesCounter;
-static bool gameOver;
-static bool deathSound;
+extern int currentFrame;
+extern int framesCounter;
+extern bool gameOver;
+extern bool deathSound;
 
 // Structs:
-static Player player;
-static Enemy arr_enemy[ENEMIES];
-static Texture2D hud;
-static Texture2D wall;
-static Texture2D sword;
-static Texture2D crosshair;
-static Model wallModel;
-static Vector2 swordPosition;
-static Rectangle frameRec;
-static Camera camera = { 0 };
+extern Player player;
+extern Enemy arr_enemy[ENEMIES];
+extern Texture2D hud;
+extern Texture2D wall;
+extern Texture2D sword;
+extern Texture2D crosshair;
+extern Model wallModel;
+extern Vector2 swordPosition;
+extern Rectangle frameRec;
+extern Camera camera;
 
 // Gameplay functions:
 void initGame(int buildDirConfig);
 void drawGame(void);
-void updateGame(Vector2 winSize);
+void updateGame(void);
 
 // Initializers:
 Player initPlayer(void);

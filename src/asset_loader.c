@@ -32,13 +32,11 @@ char* concat(char path[], int parentDirs)
         root = "../../../";
     }
 
-    char *newPath = (char *) malloc(strlen(path) + strlen(root));
-    const char *finalPath = strdup(newPath);
-    newPath = NULL;
+    size_t size = strlen(root) + strlen(path) + 1;
+    char *finalPath = (char *) malloc(size);
 
-    sprintf(finalPath, "%s%s", root, path);
+    snprintf(finalPath, size, "%s%s", root, path);
     printf("%s\n", finalPath);
-    free(newPath);
 
     return finalPath;
 }

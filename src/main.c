@@ -20,13 +20,14 @@ int main(void)
     // Main game loop
     while (!WindowShouldClose())
     {
-        updateGame((Vector2) {screenWidth, screenHeight});
+        updateGame();
     }
 
     // De-Initialization
     UnloadSound(fxSlash);
     UnloadSound(fxBegin);
     UnloadSound(fxDeath);
+    UnloadMusicStream(music);
     CloseAudioDevice();
     UnloadTexture(sword);
     UnloadTexture(crosshair);

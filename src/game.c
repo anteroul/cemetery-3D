@@ -1,5 +1,29 @@
 #include "globals.h"
 
+// Sounds:
+Sound fxSlash;
+Sound fxBegin;
+Sound fxDeath;
+Music music;
+
+// Variables:
+int currentFrame;
+int framesCounter;
+bool gameOver;
+bool deathSound;
+
+// Structs:
+Player player;
+Enemy arr_enemy[ENEMIES];
+Texture2D hud;
+Texture2D wall;
+Texture2D sword;
+Texture2D crosshair;
+Model wallModel;
+Vector2 swordPosition;
+Rectangle frameRec;
+Camera camera = { 0 };
+
 void initGame(int buildDirConfig)
 {
     fxSlash = loadSound(concat("resources/slash.wav", buildDirConfig));
@@ -15,18 +39,10 @@ void initGame(int buildDirConfig)
     currentFrame = 0;
     framesCounter = 0;
     gameOver = false;
-    Enemy enemy[ENEMIES];
 
+    // Inactive enemies get a position and bounding box from the respawn logic on the first update
     for (int i = 0; i < ENEMIES; i++)
-    {
-        enemy[i].enemyStartPos.x = rand() % 32 - 16;
-        enemy[i].enemyStartPos.y = -1.0f;
-        enemy[i].enemyStartPos.z = rand() % 32 - 16;
-        enemy[i].enemyBoxPos.x = enemy[i].enemyStartPos.x;
-        enemy[i].enemyBoxPos.y = enemy[i].enemyStartPos.y;
-        enemy[i].enemyBoxPos.z = enemy[i].enemyStartPos.z;
-        enemy[i].active = true;
-    }
+        arr_enemy[i].active = false;
 
     wallModel = LoadModelFromMesh(GenMeshCube(12.0f, 5.0f, 0.0f));
     wallModel.materials[0].maps[MATERIAL_MAP_DIFFUSE].texture = wall;
@@ -46,28 +62,19 @@ void initGame(int buildDirConfig)
     deathSound = false;
     PlaySound(fxBegin);
     PlayMusicStream(music);
+    DisableCursor();
 }
 
-void updateGame(Vector2 winSize)
+void updateGame(void)
 {
-    const Vector2 windowSize = winSize;
     UpdateMusicStream(music);
     // Update
     drawGame();
-    Vector2 mousePos = GetMousePosition();
     Vector3 oldCamPos = camera.position;
     UpdateCamera(&camera, CAMERA_FIRST_PERSON);                  // Update camera
 
     if (!gameOver)
     {
-        HideCursor();
-
-        if (mousePos.x >= windowSize.x - 1 || mousePos.x <= windowSize.x + 1)
-            SetMousePosition(windowSize.x / 2, windowSize.y / 2);
-
-        if (mousePos.y >= windowSize.y - 1 || mousePos.y <= windowSize.y + 1)
-            SetMousePosition(windowSize.x / 2, windowSize.y / 2);
-
         // Check input for sprinting:
         sprint(&player, &camera);
 
@@ -124,14 +131,14 @@ void updateGame(Vector2 winSize)
                 {
                     if (((framesCounter / 30) % 2) == 1)
                     {
-                        player.hp -= rand() % player.level + 1;
+                        takeDamage();
                         framesCounter = 0;
                     }
                 }
 
                 // Attack enemy logic
 
-                if (player.attacking)
+                if (player.attacking && arr_enemy[i].enemyBoxPos.y >= 1.0f)
                 {
                     if (CheckCollisionBoxes(range, arr_enemy[i].enemyBounds))
                     {
@@ -182,6 +189,7 @@ void updateGame(Vector2 winSize)
         if (player.hp <= 0)
         {
             StopMusicStream(music);
+            EnableCursor();
             gameOver = true;
         }
     } else {
@@ -192,22 +200,20 @@ void updateGame(Vector2 winSize)
             PlaySound(fxBegin);
             PlayMusicStream(music);
 
+            // Let the respawn logic give every enemy a fresh position and bounding box
             for (int i = 0; i < ENEMIES; i++)
-            {
-                arr_enemy[i].enemyBoxPos.x = rand() % 32 - 16;
-                arr_enemy[i].enemyBoxPos.y = -1.0f;
-                arr_enemy[i].enemyBoxPos.z = rand() % 32 - 16;
-            }
+                arr_enemy[i].active = false;
+
+            currentFrame = 0;
 
             camera.position = (Vector3) {4.0f, 2.0f, 4.0f};
             camera.target = (Vector3) {0.0f, 1.8f, 0.0f};
             camera.up = (Vector3) {0.0f, 1.0f, 0.0f};
             camera.fovy = 60.0f;
 
+            DisableCursor();
             gameOver = false;
         }
-
-        ShowCursor();
     }
 }
 
@@ -220,19 +226,19 @@ void animateSword(void)
 
     if (player.attacking)
     {
-        frameRec.y = 400.0f;
-        frameRec.x = 400.0f * (float) currentFrame;
+        frameRec.y = frameRec.height;
+        frameRec.x = frameRec.width * (float) currentFrame;
         swordPosition.x = 240.0f;
         swordPosition.y = 145.0f;
         attackCounter++;
         if (attackCounter > 2)
         {
+            currentFrame++;
             if (currentFrame >= NUM_FRAMES_PER_LINE)
             {
                 currentFrame = 0;
                 player.attacking = false;
             }
-            currentFrame++;
         }
     } else {
         frameRec.y = 0.0f;
